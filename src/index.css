@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #05070c;
+    color: #e2e8f0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color-scheme: dark;
+  }
+
+  /* Custom subtle dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #070a12;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+  }
+}
+
+/* Subtle Cybersecurity network grid motif for Aparna's side */
+.motif-cyber {
+  background-image:
+    radial-gradient(circle at 15% 12%, rgba(0, 212, 255, 0.06) 0%, transparent 45%),
+    linear-gradient(to right, rgba(0, 212, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 212, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 36px 36px, 36px 36px;
+}
+
+/* Subtle Data Science dot-matrix / statistical motif for Shreya's side */
+.motif-datascience {
+  background-image:
+    radial-gradient(circle at 85% 12%, rgba(168, 85, 247, 0.06) 0%, transparent 45%),
+    radial-gradient(rgba(168, 85, 247, 0.09) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px;
+}
