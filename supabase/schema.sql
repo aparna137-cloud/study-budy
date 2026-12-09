@@ -419,6 +419,45 @@ revoke all on function public.get_shared_goals_for_me() from public;
 grant execute on function public.get_shared_goals_for_me() to authenticated;
 
 -- ----------------------------------------------------------------------------
+-- SHARED GOAL REALTIME NOTIFICATION TRIGGER
+-- Keeps goals & personal_notes strictly private on base tables while notifying
+-- recipients via goal_shares whenever a shared goal's progress/status updates.
+-- ----------------------------------------------------------------------------
+create or replace function public.notify_shared_goal_update()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  target_goal_id uuid;
+begin
+  target_goal_id := case
+    when tg_table_name = 'goals' then new.id
+    when tg_op = 'DELETE' then old.goal_id
+    else new.goal_id
+  end;
+
+  update public.goal_shares
+  set updated_at = now()
+  where goal_id = target_goal_id;
+
+  return coalesce(new, old);
+end;
+$$;
+
+drop trigger if exists trg_goals_notify_shares on public.goals;
+create trigger trg_goals_notify_shares
+after update of title, description, category, target_date, target_value, unit, current_progress, status, personal_notes
+on public.goals
+for each row execute function public.notify_shared_goal_update();
+
+drop trigger if exists trg_goal_history_notify_shares on public.goal_progress_history;
+create trigger trg_goal_history_notify_shares
+after insert or delete on public.goal_progress_history
+for each row execute function public.notify_shared_goal_update();
+
+-- ----------------------------------------------------------------------------
 -- REALTIME PUBLICATION
 -- ----------------------------------------------------------------------------
 do $$
@@ -449,5 +488,12 @@ begin
     where pubname = 'supabase_realtime' and tablename = 'profiles'
   ) then
     alter publication supabase_realtime add table public.profiles;
+  end if;
+
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and tablename = 'shared_preferences'
+  ) then
+    alter publication supabase_realtime add table public.shared_preferences;
   end if;
 end $$;

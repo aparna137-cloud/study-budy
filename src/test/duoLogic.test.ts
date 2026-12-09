@@ -1,4 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  clearRuntimeSupabaseConfig,
+  isValidSupabaseConfig,
+  loadRuntimeSupabaseConfig,
+  saveRuntimeSupabaseConfig,
+} from '../lib/supabase';
 import { computeLocalSharedGoalsForUser } from '../services/localStore';
 import { createEmptyDatabase } from '../services/sampleData';
 import { DailyStatusRecord, Goal, StudySession } from '../types/duo';
@@ -229,5 +235,30 @@ describe('Analytics & CSV Export', () => {
 
     const csv = buildCsv(['Col A', 'Col B'], [['SQL, Joins', '12']]);
     expect(csv).toBe('Col A,Col B\n"SQL, Joins",12');
+  });
+});
+
+describe('Runtime Supabase Config Validation', () => {
+  beforeEach(() => {
+    clearRuntimeSupabaseConfig();
+  });
+
+  it('rejects placeholder or malformed credentials and accepts valid URL + anon key', () => {
+    expect(
+      isValidSupabaseConfig('https://your-project-id.supabase.co', 'your-anon-public-key')
+    ).toBe(false);
+    expect(isValidSupabaseConfig('not-a-url', 'eyJabc123')).toBe(false);
+    expect(isValidSupabaseConfig('https://abcxyz.supabase.co', 'eyJabc123')).toBe(true);
+  });
+
+  it('persists and clears runtime Supabase credentials in localStorage', () => {
+    expect(loadRuntimeSupabaseConfig()).toBeNull();
+    saveRuntimeSupabaseConfig('https://abcxyz.supabase.co/', 'eyJabc123');
+    expect(loadRuntimeSupabaseConfig()).toEqual({
+      url: 'https://abcxyz.supabase.co',
+      anonKey: 'eyJabc123',
+    });
+    clearRuntimeSupabaseConfig();
+    expect(loadRuntimeSupabaseConfig()).toBeNull();
   });
 });

@@ -149,4 +149,17 @@ describe('DUO Application End-to-End Flows', () => {
       screen.getByText(/Shreya has not shared any goals with you yet/i)
     ).toBeInTheDocument();
   });
+
+  it('clearly indicates LOCAL ONLY mode instead of false LIVE SYNC when Supabase is not configured', () => {
+    render(<App />);
+
+    expect(screen.getByRole('button', { name: /LOCAL ONLY/i })).toBeInTheDocument();
+    expect(screen.getByTestId('local-mode-banner')).toHaveTextContent(/Local Browser Mode/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /Setup Live Sync/i }));
+    expect(
+      screen.getByRole('heading', { name: /Two-Way Live Sync Mode/i })
+    ).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('https://xxxxx.supabase.co')).toBeInTheDocument();
+  });
 });

@@ -5,13 +5,16 @@ import {
   CalendarDays,
   History,
   Home,
+  Laptop,
   Menu,
+  RefreshCw,
   Settings,
   Share2,
   Shield,
   Sparkles,
   Target,
   Trophy,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { useDuo } from '../context/DuoContext';
@@ -46,38 +49,110 @@ export const Navbar: React.FC<NavbarProps> = ({
     switchLocalParticipant,
     authUser,
     signOutSupabase,
+    refreshSync,
   } = useDuo();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const isAparna = activeParticipant === 'aparna';
+
+  const handleRefreshClick = async () => {
+    setRefreshing(true);
+    try {
+      await refreshSync();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const renderSyncPill = () => {
+    if (syncStatus === 'local') {
+      return (
+        <button
+          type="button"
+          onClick={() => onNavigate('settings')}
+          title="Data is stored only in this browser. Click to configure shared Cloud Sync."
+          className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300 hover:bg-amber-500/20"
+        >
+          <Laptop className="h-2.5 w-2.5" />
+          <span>LOCAL ONLY</span>
+        </button>
+      );
+    }
+
+    if (syncStatus === 'offline') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/35 bg-rose-500/10 px-2 py-0.5 font-mono text-[10px] text-rose-300">
+          <WifiOff className="h-2.5 w-2.5" />
+          <span>OFFLINE</span>
+        </span>
+      );
+    }
+
+    if (syncStatus === 'polling') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+          <Activity className="h-2.5 w-2.5" />
+          <span>AUTO SYNC</span>
+        </span>
+      );
+    }
+
+    if (syncStatus === 'syncing') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full border border-sky-500/35 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] text-sky-300">
+          <Activity className="h-2.5 w-2.5 animate-pulse" />
+          <span>SYNCING...</span>
+        </span>
+      );
+    }
+
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+        <Activity className="h-2.5 w-2.5" />
+        <span>LIVE SYNC</span>
+      </span>
+    );
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#05070c]/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
         {/* Brand */}
-        <button
-          type="button"
-          onClick={() => onNavigate('home')}
-          className="group flex items-center gap-3 text-left focus:outline-none"
-        >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700/80 bg-gradient-to-br from-cyan-500/20 via-slate-900 to-purple-500/20">
-            <span className="font-mono text-sm font-bold tracking-wider text-slate-100">
-              D<span className="text-cyan-400">U</span>O
-            </span>
-          </div>
-          <div className="hidden sm:block">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold tracking-[0.2em] text-slate-100">DUO</span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
-                <Activity className="h-2.5 w-2.5" />
-                {syncStatus === 'live' ? 'LIVE SYNC' : syncStatus.toUpperCase()}
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => onNavigate('home')}
+            className="group flex items-center gap-3 text-left focus:outline-none"
+          >
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700/80 bg-gradient-to-br from-cyan-500/20 via-slate-900 to-purple-500/20">
+              <span className="font-mono text-sm font-bold tracking-wider text-slate-100">
+                D<span className="text-cyan-400">U</span>O
               </span>
             </div>
-            <p className="text-[11px] text-slate-400">
-              Two minds. Two disciplines. One shared journey.
-            </p>
+            <div className="hidden sm:block">
+              <span className="text-sm font-semibold tracking-[0.2em] text-slate-100">DUO</span>
+              <p className="text-[11px] text-slate-400">
+                Two minds. Two disciplines. One shared journey.
+              </p>
+            </div>
+          </button>
+
+          <div className="hidden items-center gap-1.5 sm:flex">
+            {renderSyncPill()}
+            {mode === 'supabase' && (
+              <button
+                type="button"
+                onClick={handleRefreshClick}
+                title="Sync now"
+                aria-label="Sync now"
+                className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+              >
+                <RefreshCw className={`h-3 w-3 ${refreshing ? 'animate-spin' : ''}`} />
+              </button>
+            )}
           </div>
-        </button>
+        </div>
 
         {/* Desktop Nav */}
         <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary navigation">

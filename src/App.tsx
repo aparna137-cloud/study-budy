@@ -43,7 +43,10 @@ const DuoShell: React.FC = () => {
       />
       <main>
         {currentPage === 'home' && (
-          <HomePage onOpenDetailedAnalysis={handleOpenDetailedAnalysis} />
+          <HomePage
+            onOpenDetailedAnalysis={handleOpenDetailedAnalysis}
+            onOpenSettings={() => setCurrentPage('settings')}
+          />
         )}
         {currentPage === 'history' && <DailyHistoryPage />}
         {currentPage === 'goals' && <MyGoalsPage />}

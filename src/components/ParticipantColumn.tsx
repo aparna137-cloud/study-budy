@@ -15,6 +15,7 @@ import {
   formatDisplayDate,
   formatDuration,
   formatTime12h,
+  getLocalDateString,
 } from '../utils/time';
 import { buildParticipantTimeline } from '../utils/timeline';
 
@@ -59,9 +60,7 @@ export const ParticipantColumn: React.FC<ParticipantColumnProps> = ({
     sessions,
     dailyStatuses,
     trackingStartDate,
-    selectedDate > new Date().toISOString().slice(0, 10)
-      ? selectedDate
-      : undefined,
+    selectedDate > getLocalDateString() ? selectedDate : undefined,
     'desc'
   );
 

@@ -6,6 +6,9 @@ export const AuthGate: React.FC = () => {
   const {
     authUser,
     needsProfileClaim,
+    profiles,
+    hasEnvConfig,
+    disconnectSupabase,
     signInWithSupabase,
     signUpWithSupabase,
     claimSupabaseProfile,
@@ -28,16 +31,35 @@ export const AuthGate: React.FC = () => {
     try {
       if (isSignUp) {
         await signUpWithSupabase(email, password);
-        setInfo('Account created. If email confirmation is enabled, check your inbox, then sign in.');
+        setInfo(
+          'Account created. If email confirmation is enabled, check your inbox, then sign in.'
+        );
       } else {
         await signInWithSupabase(email, password);
       }
+    } catch {
+      // Error message already captured in DuoContext
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleClaim = async (key: 'aparna' | 'shreya') => {
+    clearError();
+    setBusy(true);
+    try {
+      await claimSupabaseProfile(key);
+    } catch {
+      // Error message already captured in DuoContext
     } finally {
       setBusy(false);
     }
   };
 
   if (authUser && needsProfileClaim) {
+    const aparnaClaimed = !profiles.aparna.id.startsWith('local-');
+    const shreyaClaimed = !profiles.shreya.id.startsWith('local-');
+
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#05070c] p-4">
         <div className="w-full max-w-lg rounded-2xl border border-slate-800 bg-[#080d17] p-6 shadow-2xl">
@@ -56,32 +78,59 @@ export const AuthGate: React.FC = () => {
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
-              onClick={() => claimSupabaseProfile('aparna')}
-              className="flex flex-col items-start rounded-xl border border-cyan-500/40 bg-cyan-500/10 p-4 text-left hover:bg-cyan-500/20"
+              disabled={busy || aparnaClaimed}
+              onClick={() => handleClaim('aparna')}
+              className="flex flex-col items-start rounded-xl border border-cyan-500/40 bg-cyan-500/10 p-4 text-left hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-45"
             >
-              <Shield className="h-5 w-5 text-cyan-400" />
+              <div className="flex w-full items-center justify-between">
+                <Shield className="h-5 w-5 text-cyan-400" />
+                {aparnaClaimed && (
+                  <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                    Already claimed
+                  </span>
+                )}
+              </div>
               <span className="mt-2 text-sm font-bold text-white">APARNA / APPEY</span>
               <span className="text-xs text-cyan-300">Cybersecurity Student</span>
             </button>
 
             <button
               type="button"
-              onClick={() => claimSupabaseProfile('shreya')}
-              className="flex flex-col items-start rounded-xl border border-purple-500/40 bg-purple-500/10 p-4 text-left hover:bg-purple-500/20"
+              disabled={busy || shreyaClaimed}
+              onClick={() => handleClaim('shreya')}
+              className="flex flex-col items-start rounded-xl border border-purple-500/40 bg-purple-500/10 p-4 text-left hover:bg-purple-500/20 disabled:cursor-not-allowed disabled:opacity-45"
             >
-              <Sparkles className="h-5 w-5 text-purple-400" />
+              <div className="flex w-full items-center justify-between">
+                <Sparkles className="h-5 w-5 text-purple-400" />
+                {shreyaClaimed && (
+                  <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                    Already claimed
+                  </span>
+                )}
+              </div>
               <span className="mt-2 text-sm font-bold text-white">SHREYA</span>
               <span className="text-xs text-purple-300">Data Science Student</span>
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={signOutSupabase}
-            className="mt-5 text-xs text-slate-400 underline hover:text-white"
-          >
-            Sign out
-          </button>
+          <div className="mt-5 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={signOutSupabase}
+              className="text-xs text-slate-400 underline hover:text-white"
+            >
+              Sign out
+            </button>
+            {!hasEnvConfig && (
+              <button
+                type="button"
+                onClick={disconnectSupabase}
+                className="text-xs text-slate-500 underline hover:text-slate-300"
+              >
+                Switch back to Local Mode
+              </button>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -151,6 +200,16 @@ export const AuthGate: React.FC = () => {
         >
           {isSignUp ? 'Already have an account? Sign In' : 'New participant? Create an account'}
         </button>
+
+        {!hasEnvConfig && (
+          <button
+            type="button"
+            onClick={disconnectSupabase}
+            className="mt-2 w-full text-center text-[11px] text-slate-500 underline hover:text-slate-300"
+          >
+            Use Local Browser Mode instead
+          </button>
+        )}
       </div>
     </div>
   );
