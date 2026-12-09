@@ -4,7 +4,7 @@ import { TaskModal } from '../components/TaskModal';
 import { useDuo } from '../context/DuoContext';
 import { ParticipantKey, StudySession } from '../types/duo';
 import { buildCsv, downloadCsv } from '../utils/csv';
-import { formatDisplayDate, formatDuration, formatTime12h } from '../utils/time';
+import { formatDisplayDate, formatDuration, formatTime12h, getLocalDateString } from '../utils/time';
 import { buildParticipantTimeline } from '../utils/timeline';
 
 export const DailyHistoryPage: React.FC = () => {
@@ -86,7 +86,7 @@ export const DailyHistoryPage: React.FC = () => {
       r.shreya.totalMinutes,
       r.shreya.sessions.map((s) => `${s.subject}: ${s.topic} (${s.startTime}-${s.endTime})`).join(' | '),
     ]);
-    downloadCsv(`duo-daily-history-${new Date().toISOString().slice(0, 10)}.csv`, buildCsv(headers, rows));
+    downloadCsv(`duo-daily-history-${getLocalDateString()}.csv`, buildCsv(headers, rows));
   };
 
   const renderStatePill = (state: 'activity_recorded' | 'no_study' | 'no_entry') => {
